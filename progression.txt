@@ -1,0 +1,354 @@
+06/04/2025
+Création de la structure maillon.
+Création de la classe "Pile" avec les méthodes (fonctions membres) "empiler" "dépiler" "estVide" et "afficher" - Constructeur - Destructeur
+réalisation de la fonction évaluer
+Premiere compilation et essai réussi
+10/04/2025
+recreation de la fonction evaluer comme vous l'avvez explique et je lai bien compris
+creation de la fonctio priorite et operateur 
+
+tous les fihcier des 3 permier question : 
+-pile.h : 
+#ifndef PILE_H
+#define PILE_H
+
+#include <iostream>
+
+struct maillon {
+    double info;
+    maillon* suiv;
+
+    maillon(double val) : info(val), suiv(nullptr) {}
+};
+
+class Pile 
+{
+private:
+    maillon* tete;
+
+public:
+    Pile();
+    ~Pile();
+    void empiler(double val);
+    double depiler();
+    bool estVide() const;
+    void afficher() const;
+    
+};
+
+#endif
+
+
+-pile.cpp :
+#include "pile.h"
+#include <string>
+
+Pile::Pile() : tete(nullptr) {}
+
+Pile::~Pile() {
+    while (!estVide()) {
+        depiler();
+    }
+}
+
+void Pile::empiler(double val) {
+    maillon* nouveau = new maillon(val);
+    nouveau->suiv = tete;
+    tete = nouveau;
+}
+
+double Pile::depiler() {
+    if (estVide()) {
+        return 0;
+    }
+    maillon* temp = tete;
+    double valeur = temp->info;
+    tete = tete->suiv;
+    delete temp;
+    return valeur;
+}
+
+bool Pile::estVide() const {
+    return tete == nullptr;
+}
+
+void Pile::afficher() const {
+    maillon* temp = tete;
+    std::cout << "pile: ";
+    while (temp) {
+        std::cout << temp->info << " ";
+        temp = temp->suiv;
+    }
+    std::cout << std::endl;
+}
+-evaluer.hpp : 
+#ifndef EVALUER_HPP
+#define EVALUER_HPP
+
+#include <string>
+
+double evaluer(std::string* T, int N);
+
+#endif
+
+-evaluer.cpp :
+#include <iostream>
+#include "pile.h"
+#include "evaluer.hpp"
+#include <string>
+using namespace std;
+
+double evaluer(string* T, int N) { //fontion qui calclue
+    Pile p; //on cree un objet
+
+    for (int i = 0; i < N; i++) { // on parcours lexpression
+        if (T[i] == "+") { //si on trouve + on met le resualt de y + x dans la pile 
+            double x = p.depiler();
+            double y = p.depiler();
+            p.empiler(y + x);
+        } else if (T[i] == "-") {//si on trouve - on met le resualt de y - x dans la pile 
+            double x = p.depiler();
+            double y = p.depiler();
+            p.empiler(y - x);
+        } else if (T[i] == "*") { //si on trouve * on met le resualt de y * x dans la pile 
+            double x = p.depiler();
+            double y = p.depiler();
+            p.empiler(y * x);
+        } else if (T[i] == "/") { //si on trouve / on met le resualt de y / x avec x!=0 dans la pile 
+            double x = p.depiler();
+            double y = p.depiler();
+            if (x == 0) {
+                cout << "Erreur : division par zéro" << endl;
+                return 0;
+            }
+            p.empiler(y / x);  
+        } else { //si on trouve une valuer on la convertir en float et on le met dans la pile 
+            
+            double val = stod(T[i]);
+            p.empiler(val);
+        }
+    }
+
+    
+    if (!p.estVide()) { 
+        return p.depiler();
+    } else {
+        cout << "Erreur : pile vide à la fin de l'évaluation" << endl;
+        return 0;
+    }
+}
+
+-conversion.hpp :
+#ifndef CONVERSION_HPP
+#define CONVERSION_HPP
+
+#include <string>
+
+std::string infixeVersSuffixe(const std::string& expr);
+void decouperExpression(const std::string& expr, std::string* T, int& N);
+
+#endif
+
+-neoud.hpp : 
+#ifndef NOEUD_HPP
+#define NOEUD_HPP
+using namespace std;
+#include <string>
+
+class noeud
+{
+public:
+char type ; // type de noeud ‘o’ pour opérateur et ‘f’ pour float.
+char ope ; // il a une valuer quend le type est o donc un operatuer '+' ...
+double val ; // il a une valuer quend le type est f donc un float '12' ...
+noeud * fg, * fd ; //le fils gqauche et droit 
+public : 
+//un consturcteur qui permt de cree un noeud du type float donc type f 
+noeud(double v){
+    type = 'f'; // type float 
+    val = v; //la valuer du float 
+    ope = '\0';     //ya pas de valuer pour loperatuer car c'est un nombre
+    fg = nullptr; //null car cest la valuer na pas qulaue chose au dessus (comme dans lexepmle du tp sauf les operatuet aui on un fg et un fd aui est soit une valure soit un operatuer)
+    fd = nullptr; // null car cest la valeur  na pas qulaue chose au dessus
+    }
+//constructeure qui permmte de cree un  neoud de type operatuer donc type o
+noeud(char o, noeud* gauche, noeud* droite)  {
+        type = 'o'; //type operatuer
+        ope = o; //le carateher de l'operatuer '+' ...
+        val = 0; //yas pas de valuer car cest un operoateure
+        fg = gauche; //le fg qui est soit unnombre soit un oepratuer
+        fd = droite; // le fd comme le fg
+    }
+//un distruceure pour detriuie larbre recursievement
+~noeud(){
+    delete fg;
+    delete fd;
+}
+
+} ;
+#endif
+
+-arbre.hpp : 
+#ifndef ARBRE_HPP
+#define ARBRE_HPP
+
+#include "noeud.hpp"
+#include <string>
+
+class arbre {
+private:
+    noeud* racine; // on cree le prmier element de larbre un pointeure vers la racine
+
+public: //les fonction qui sont la appelle les fonction privve dans la main
+    arbre(); //un conturtcuer sans argument
+    arbre(const std::string& expressionInfixe); //un contructeur darbre  qui appel la fontion prvve contruireArbre
+    ~arbre();//un destructeure qui appele la fontdion prive detruire
+    double evaluer() const; //une fonction evaluer qui appel la fontion prive evluer
+    void afficherInfixe() const;//une fnction qui affiche une expression avec des parenthes qui appel la fontion prive evaluer
+
+private: //les fonction qui sont la sont ulise dans larbre.cpp et cest eux qui contient tous le code de la fonction et peut accede aa la racine 
+    noeud* construireArbre(std::string* T, int N);//une fontion qui contruit larbre
+    double evaluer(noeud* n) const;//une fontion qui evalue et calcule larbre
+    void afficherInfixe(noeud* n) const;//fontion qui affiche en parenthes l'expression
+    void detruire(noeud* n);//fontio qui dettuir larbre
+};
+
+#endif
+
+-arbre.cpp : 
+#include "arbre.hpp"
+#include "conversion.hpp"
+#include <iostream>
+#include <string>
+using namespace std;
+//dans la plupart des fonction on a deux fonction similaire une qui a le code et fait le travaille en prive
+//et lautre qui va lappele pour la racine de notre arbre en public 
+
+//on fait ca car on peut pas aacede dans le main a racine car il est privee
+
+//constructeure dun arbre vide
+arbre::arbre() {
+    racine = nullptr;
+}
+
+
+//on contrsuit les noeud de notre arbre (prive)
+noeud* arbre::construireArbre(string* T, int N) { 
+    noeud* pile[100];  //une pile  de noeud
+    int sommet = -1; //on iitnialise notre pile
+
+    for (int i = 0; i < N; i++) {
+        string element = T[i]; //on prend chaque element de notre expression 
+        if (element == "+" || element == "-" || element == "*" || element == "/") { //si lelement est un operateure
+            noeud* droite = pile[sommet--]; //on depile la valeur a droit 
+            noeud* gauche = pile[sommet--]; //on depile la valeur a gauche
+            pile[++sommet] = new noeud(element[0], gauche, droite); //on cree un nouveau noued operateure et on lemet dans la pile 
+        } else {
+            pile[++sommet] = new noeud(stod(element)); //si lelement est un nombre on cree un nouvau noued et on convertirla chain de caratere en flota grace a stod et on  la met dans la pile 
+        }
+    }
+    return pile[sommet];
+}
+
+////constructeure dun arbre  (public on lutuise dans le main)
+arbre::arbre(const string& expr) { //on lui passe en argument lexpression infix
+    string suffixe = infixeVersSuffixe(expr); //on la converit en suffix
+    string T[100]; //on cree un tableaux pour dexouper lexpersion sufix
+    int N; 
+    decouperExpression(suffixe, T, N); //on decoupe lexpression 
+    racine = construireArbre(T, N); //on construi notre arbre en utulsaint la fonction constuireabre en dessus 
+}
+
+//fonction qui parcours l'arbre et calclue larbre prend un enargument un pointeure vers un noued (prive)
+double arbre::evaluer(noeud* n) const { 
+    if (!n) return 0; //si la racine est vide alors on retru rien on calclue rien
+    if (n->type == 'f') return n->val;//si le noued estd type float alors on retourne un sa valeur
+
+    //appel recursiev sur les sous arbre
+    double g = evaluer(n->fg); 
+    double d = evaluer(n->fd);
+
+    switch (n->ope) { //si le noeud est de type operateure alors elle return lersullata de l'operation
+        case '+': return g + d; //addition
+        case '-': return g - d; //- 
+        case '*': return g * d; //mutliplication
+        case '/': return (d != 0 ? g / d : 0); //devision et on erifie si on devise pas par 0
+        default: return 0; //sinon on return 0 si ce nestpas le bon opreauter
+    }
+}
+
+//fonction qui appale la fonciton evaluer prive de evaluer recursie  (public on lutuise dans le main)
+double arbre::evaluer() const {
+    return evaluer(racine);
+}
+
+//fonction qui affiche un exreesion infix avec des parenthes  (prive)
+void arbre::afficherInfixe(noeud* n) const { //on lui passe un poineture vers un noued en paramtere
+    if (!n) return; // si le noued est null alors on retuen 0
+
+    if (n->type == 'o') { //si le noued est de type operatuer 
+        cout << "("; //on affiche (
+        afficherInfixe(n->fg); //affcihe recursivemetn le fils gauche on appelent la fonction elle meme
+        cout << " " << n->ope << " "; //on laisse un espace et on affiche l'operateur et on laisse un espace
+        afficherInfixe(n->fd);  //affcihe recursivemetn le fils droit on appelent la fonction elle meme
+        cout << ")"; //on ferme la parnethes
+    } else {
+        cout << n->val; //si le noeud est un float on laffiche 
+    }
+}
+//fonction qui appele la fonction afficheinfix (public on lutuise dans le main)
+void arbre::afficherInfixe() const {
+    afficherInfixe(racine);
+    cout << endl;
+}
+
+//fonction qui detriut larbre (privee)
+void arbre::detruire(noeud* n) { //on lui passe le premeir poiteure vers le neuod
+    if (!n) return; //si il est null on resturn rine 
+    detruire(n->fg);//on detruit la fg
+    detruire(n->fd);//detrui le fd
+    delete n; //on detuitla racine 
+}
+
+//destructeure de notre arbre  (public on lutuise dans le main)
+arbre::~arbre() {
+    detruire(racine);
+}
+
+-main.cpp : 
+#include <iostream>
+#include "pile.h"             
+#include "conversion.hpp"     
+#include "arbre.hpp"  
+#include "evaluer.hpp"       
+using namespace std;
+
+int main() {
+    // Expression en notation infixée
+    string expr = "3 + 4 * 2 / ( 1 - 5 )";
+
+    // infixée  vers suffixe
+    string suffixe = infixeVersSuffixe(expr);
+    cout << "Expression infixee : " << expr << endl;
+    cout << "Expression suffixee : " << suffixe << endl;
+
+    // évaluation avec la pile
+    string T[100];
+    int N;
+    decouperExpression(suffixe, T, N);
+    double resultatPile = evaluer(T, N);
+    cout << "resultat avec la pile : " << resultatPile << endl;
+
+    // construction et calculer l'arbre 
+    arbre a(expr);
+    cout << "Affichage infixe via arbre  : ";
+    a.afficherInfixe(); // Affiche avec parenthèses
+    double resultatArbre = a.evaluer();
+    cout << "Resultat via arbre  : " << resultatArbre << endl;
+
+    return 0;
+}
+
+
+
+
